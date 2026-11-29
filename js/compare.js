@@ -245,14 +245,16 @@ export function renderCompare(root, ctx) {
     const st = gridState(g);
     const out = new Set(st.out);
     const keepN = g.ids.filter((id) => !out.has(id) && !outOther(id, g)).length;
-    const tiles = g.ids.map((id, i) => {
+    // fotos que saíram em outro grupo aparecem por último, sem mudar a ordem das demais
+    const order = [...g.ids.filter((id) => !outOther(id, g)), ...g.ids.filter((id) => outOther(id, g))];
+    const tiles = order.map((id, i) => {
       const it = p.items[id];
       const other = outOther(id, g);
       const isOut = out.has(id);
       const img = h('img', { alt: it.filename, draggable: false, src: memThumb(id, 's') || memThumb(id, 'm') || null });
       if (!img.src) getThumb(p, id, 's', 15).then((u) => (img.src = u)).catch(() => tile.classList.add('err'));
       const tile = h('div', { class: 'gtile' + (isOut || other ? ' out' : ' keep') },
-        h('button', { class: 'gtile-img', 'aria-label': `Ver ${it.filename} em tamanho grande`, onclick: () => enlarge(g, i) }, img),
+        h('button', { class: 'gtile-img', 'aria-label': `Ver ${it.filename} em tamanho grande`, onclick: () => enlarge(g, order, i) }, img),
         other
           ? h('span', { class: 'gtile-tag' }, 'Saiu em outro grupo')
           : h('button', { class: 'gtile-btn ' + (isOut ? 'no' : 'yes'), 'aria-pressed': String(!isOut), onclick: () => toggle(g, id) },
@@ -281,8 +283,8 @@ export function renderCompare(root, ctx) {
     drawGrid(g);
   }
 
-  function enlarge(g, i) {
-    openViewer(p, g.ids, i, {
+  function enlarge(g, order, i) {
+    openViewer(p, order, i, {
       actions: [
         { label: 'Fica', icon: 'check', cls: 'yes', active: (it) => !(stOf(g)?.out || []).includes(it.id) && !outOther(it.id, g), run: (id) => { if (!outOther(id, g) && (stOf(g)?.out || []).includes(id)) toggle(g, id); } },
         { label: 'Sai', icon: 'x', cls: 'no', active: (it) => (stOf(g)?.out || []).includes(it.id), run: (id) => { if (!outOther(id, g) && !(stOf(g)?.out || []).includes(id)) toggle(g, id); } },
