@@ -1,13 +1,13 @@
 # Seleta — escolha as melhores fotos para seus álbuns
 
-App web (PWA) que funciona no computador e no celular. Você traz fotos do Google Fotos, faz uma pré-seleção deslizando, compara as parecidas em pares e exporta só as escolhidas, em qualidade original, para uma pasta do Google Drive.
+App web (PWA) que funciona no computador e no celular. Você traz fotos do Google Fotos, compara as parecidas (vendo o grupo inteiro ou em pares) e exporta só as escolhidas, em qualidade original, para uma pasta do Google Drive.
 
 ## O que já está pronto (versão de teste)
 
 - **Projetos**: vários projetos, cada um com todas as decisões. Dá para continuar em qualquer aparelho.
 - **Importar**: login com Google e Google Photos Picker API. O app guarda o ID de cada foto. Se o acesso vencer, você seleciona as mesmas fotos de novo e o app reconecta cada uma pelo ID (ou, se preciso, por nome + data), sem perder decisões.
-- **Pré-seleção**: uma foto por vez. Deslize para a direita para manter e para a esquerda para descartar. Também há botões e as teclas ← →. Tem desfazer (Z), contador e "toque para ampliar". Nada é apagado do Google Fotos.
-- **Comparar parecidas**: hash perceptual das miniaturas junto com a proximidade de horário. A comparação é em pares, como um torneio: esquerda, direita, as duas ou nenhuma. O zoom é sincronizado (pinça, roda do mouse ou duplo toque). Há progresso por grupo e três níveis de agrupamento.
+- **Pré-seleção (opcional)**: todas as fotos importadas já entram na seleção. Se quiser tirar algumas antes, passe uma foto por vez. Deslize para a direita para manter e para a esquerda para descartar. Também há botões e as teclas ← →. Tem desfazer (Z), contador e "toque para ampliar". Nada é apagado do Google Fotos.
+- **Comparar parecidas**: uma IA pequena (DINOv2-small, ~23 MB, baixada do Hugging Face só na primeira vez) roda no navegador, num Web Worker, e gera um vetor por miniatura; os vetores ficam só no aparelho (IndexedDB). Um grupo só se forma quando TODAS as fotos são parecidas entre si (cosseno ≥ 0,90 / 0,80 / 0,70 para Bem parecidas / Normal / Mais amplo, dentro de 5 / 20 / 90 min), com no máximo 12 fotos por grupo. Uma foto pode estar em mais de um grupo; se sair em um, aparece como "Saiu em outro grupo" nos outros, e um par já resolvido com "as duas" não é perguntado de novo. Sem a IA (sem internet ou aparelho antigo), o app usa o hash perceptual (dHash) e avisa. Dá para ver o grupo inteiro numa grade (Fica / Sai em cada foto, toque para ampliar) ou comparar em pares, como um torneio: esquerda, direita, as duas ou nenhuma. O zoom é sincronizado (pinça, roda do mouse ou duplo toque). Há progresso por grupo e três níveis de agrupamento.
 - **Salvar**: cada decisão é salva na hora no aparelho e, logo depois, num arquivo JSON no **seu** Google Drive (pasta "Seleta (dados do app — não apagar)"). Se você usar dois aparelhos, as cópias se juntam decisão por decisão.
 - **Revisar**: seleção final, mantidas, descartadas e as que saíram na comparação. Dá para mudar de ideia em qualquer foto.
 - **Exportar**: para uma pasta nova (ou uma existente, se você configurar a chave de API). Os originais vêm com `=d` (vídeos com `=dv`), sem recompressão, com o nome e a data originais. O envio é retomável, com barra de progresso e pausa, e continua sozinho quando a internet volta. Nada é enviado duas vezes: cada arquivo leva uma marca e a pasta é conferida antes de enviar.
@@ -77,6 +77,8 @@ js/main.js        telas e navegação       js/store.js     projetos, autosave, 
 js/auth.js        login Google            js/drive.js     Drive: dados e exportação
 js/photos.js      Picker e mídia          js/thumbs.js    miniaturas em lotes + cache
 js/swipe.js       pré-seleção             js/compare.js   comparar parecidas
+js/similar.js     agrupamento             js/embed.js + js/embed-worker.js   IA no navegador
+test/             testes (node --test test/*.test.mjs)
 js/similar.js     hash e torneio          js/zoom.js      zoom sincronizado
 js/review.js      revisão                 js/exporter.js  exportação retomável
 js/importer.js    importar e reconectar   js/demo.js      modo demonstração

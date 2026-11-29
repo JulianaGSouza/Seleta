@@ -1,11 +1,12 @@
 // Service worker: deixa o app instalável e abrindo rápido (e sem internet).
-// Fotos NÃO passam por aqui; só os arquivos do próprio app.
-const VERSION = 'seleta-v1';
+// Fotos NÃO passam por aqui; só os arquivos do próprio app. A IA (CDN jsdelivr e Hugging Face)
+// é de outro domínio, então passa direto e fica no cache próprio da biblioteca.
+const VERSION = 'seleta-v2';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/main.js', 'js/ui.js', 'js/config.js', 'js/auth.js', 'js/photos.js', 'js/drive.js', 'js/store.js',
   'js/thumbs.js', 'js/demo.js', 'js/similar.js', 'js/zoom.js', 'js/viewer.js', 'js/importer.js',
-  'js/swipe.js', 'js/review.js', 'js/compare.js', 'js/exporter.js',
+  'js/swipe.js', 'js/review.js', 'js/compare.js', 'js/exporter.js', 'js/embed.js', 'js/embed-worker.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

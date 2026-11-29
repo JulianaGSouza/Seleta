@@ -105,7 +105,7 @@ function renderHome() {
 
 function projectCard(p) {
   const s = stats(p);
-  const pct = s.total ? Math.round((s.decided / s.total) * 100) : 0;
+  const pct = s.total ? Math.round((s.final / s.total) * 100) : 0;
   return h('a', { class: 'project-card', href: `#/p/${p.id}` },
     h('div', { class: 'pc-main' },
       h('strong', {}, p.name, p.demo ? h('span', { class: 'tag' }, 'demo') : null),
@@ -159,11 +159,11 @@ async function renderProject(p) {
           h('button', { class: 'btn primary big', disabled: !isSignedIn(), onclick: () => openImporter(p, { onDone: route }) }, icon('photos'), 'Escolher no Google Fotos'))
       : h('section', { class: 'summary' },
           h('div', { class: 'stat' }, h('b', {}, fmtInt(s.total)), h('span', {}, 'fotos')),
-          h('div', { class: 'stat' }, h('b', {}, fmtInt(s.decided)), h('span', {}, 'vistas')),
+          h('div', { class: 'stat' }, h('b', {}, fmtInt(s.total - s.kept)), h('span', {}, 'descartadas')),
           h('div', { class: 'stat' }, h('b', {}, fmtInt(s.final)), h('span', {}, 'escolhidas'))),
     !empty && h('nav', { class: 'steps' },
-      step(`#/p/${p.id}/swipe`, 'swipe', '1. Pré-seleção', nextSwipe ? `Continuar · faltam ${fmtInt(s.total - s.decided)}` : 'Concluída · ver de novo', false, nextSwipe),
-      step(`#/p/${p.id}/compare`, 'compare', '2. Comparar parecidas', s.kept > 1 ? 'Escolha a melhor de cada sequência' : 'Disponível depois de manter fotos', s.kept < 2, !nextSwipe && s.kept > 1),
+      step(`#/p/${p.id}/compare`, 'compare', 'Comparar parecidas', s.kept > 1 ? 'Escolha as melhores de cada sequência' : 'Precisa de pelo menos 2 fotos', s.kept < 2, s.kept > 1),
+      step(`#/p/${p.id}/swipe`, 'swipe', 'Pré-seleção (opcional)', s.decided ? (nextSwipe ? `Tirar mais algumas · faltam ${fmtInt(s.total - s.decided)}` : 'Concluída · ver de novo') : 'Todas já estão na seleção. Passe por elas só se quiser tirar algumas', false, false),
       step(`#/p/${p.id}/review`, 'grid', 'Revisar', 'Ver mantidas e descartadas, mudar de ideia', false),
       step(`#/p/${p.id}/export`, 'upload', 'Exportar para o Drive', s.final ? `${fmtInt(s.final)} fotos em qualidade original` : 'Escolha fotos primeiro', !s.final)),
     !empty && h('button', { class: 'btn ghost', disabled: !isSignedIn() || p.demo, onclick: () => openImporter(p, { onDone: route }) }, icon('plus'), 'Adicionar mais fotos')));

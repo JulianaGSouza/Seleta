@@ -224,6 +224,28 @@ body.immersive .banner { display: none; }
   body.immersive .hint { display: none; }
 }
 .cmp-foot { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.cmp-title { display: flex; align-items: center; gap: .25rem; }
+.cmp-title > div { flex: 1; text-align: center; }
+.icon-btn.small { width: 38px; height: 38px; }
+/* grade com o grupo inteiro */
+.ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.ggrid.n2 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.ggrid.n4 { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 900px) { .ggrid.n4 { grid-template-columns: repeat(4, 1fr); } }
+.gtile { position: relative; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--surface); border: 3px solid transparent; }
+.gtile.keep { border-color: var(--keep); }
+.gtile-img { display: block; border: 0; padding: 0; margin: 0; background: var(--surface-2); aspect-ratio: 3 / 4; cursor: zoom-in; }
+.gtile-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gtile.out .gtile-img img { opacity: .35; filter: grayscale(.8); }
+.gtile.err .gtile-img::after { content: "?"; display: grid; place-items: center; height: 100%; color: var(--muted); }
+.gtile-btn { display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 46px; border: 0; font-weight: 700; font-size: 1rem; cursor: pointer; color: #fff; }
+.gtile-btn .icon { width: 18px; height: 18px; stroke-width: 3; }
+.gtile-btn.yes { background: var(--keep); }
+.gtile-btn.no { background: var(--discard); }
+.gtile-tag { display: flex; align-items: center; justify-content: center; min-height: 46px; font-size: .85rem; color: var(--muted); background: var(--surface-2); text-align: center; padding: 0 .4rem; }
+.grid-foot { position: sticky; bottom: 0; z-index: 2; background: var(--bg); padding: .5rem 0 calc(.5rem + env(safe-area-inset-bottom)); align-items: center; }
+.grid-foot .done-btn { flex: 1 1 100%; order: -1; }
+@media (max-width: 600px) { .ggrid { grid-template-columns: repeat(2, 1fr); gap: 6px; } }
 
 /* ---------- exportação ---------- */
 .big-num { font-size: 1.2rem; }

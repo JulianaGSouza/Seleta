@@ -50,13 +50,16 @@ export function orderedIds(p) {
   orderCache.set(p, { n, ids });
   return ids;
 }
-export const isFinal = (it) => it.d === 'keep' && it.c !== 'out';
+// Por padrão, toda foto importada já faz parte da seleção; só sai se for descartada na pré-seleção
+// (que é opcional) ou eliminada na comparação. Decisões explícitas antigas continuam valendo.
+export const isKept = (it) => it.d !== 'discard';
+export const isFinal = (it) => isKept(it) && it.c !== 'out';
 export function stats(p) {
   let total = 0, decided = 0, kept = 0, discarded = 0, final = 0;
   for (const it of Object.values(p.items)) {
     total++;
     if (it.d) decided++;
-    if (it.d === 'keep') kept++;
+    if (isKept(it)) kept++;
     if (it.d === 'discard') discarded++;
     if (isFinal(it)) final++;
   }

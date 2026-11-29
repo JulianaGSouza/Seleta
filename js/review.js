@@ -1,15 +1,15 @@
 // Revisão: ver mantidas, descartadas e a seleção final; mudar de ideia a qualquer momento.
 import { h, icon, fmtInt } from './ui.js';
-import { orderedIds, decide, isFinal, mutate } from './store.js';
+import { orderedIds, decide, isFinal, isKept, mutate } from './store.js';
 import { getThumb, memThumb } from './thumbs.js';
 import { openViewer } from './viewer.js';
 
 const FILTERS = [
   { key: 'final', label: 'Seleção final', test: isFinal },
-  { key: 'keep', label: 'Mantidas', test: (it) => it.d === 'keep' },
+  { key: 'keep', label: 'Mantidas', test: isKept },
   { key: 'discard', label: 'Descartadas', test: (it) => it.d === 'discard' },
-  { key: 'cmp', label: 'Saíram na comparação', test: (it) => it.d === 'keep' && it.c === 'out' },
-  { key: 'todo', label: 'Sem decisão', test: (it) => !it.d },
+  { key: 'cmp', label: 'Saíram na comparação', test: (it) => isKept(it) && it.c === 'out' },
+  { key: 'todo', label: 'Não vistas na pré-seleção', test: (it) => !it.d },
 ];
 
 export function renderReview(root, ctx) {
