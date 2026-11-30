@@ -5,7 +5,7 @@ import { newProject, loadLocal, listLocal, pullAll, pullProject, stats, mutate, 
 import { hasFreshAccess, accessMinutesLeft, NeedsReconnect } from './photos.js';
 import { trimCache } from './thumbs.js';
 import { demoRecords } from './demo.js';
-import { openImporter } from './importer.js';
+import { openImporter, resumePendingImport } from './importer.js';
 import { renderSwipe } from './swipe.js';
 import { renderReview } from './review.js';
 import { renderCompare } from './compare.js';
@@ -167,6 +167,8 @@ async function renderProject(p) {
       step(`#/p/${p.id}/review`, 'grid', 'Revisar', 'Ver mantidas e descartadas, mudar de ideia', false),
       step(`#/p/${p.id}/export`, 'upload', 'Exportar para o Drive', s.final ? `${fmtInt(s.final)} fotos em qualidade original` : 'Escolha fotos primeiro', !s.final)),
     !empty && h('button', { class: 'btn ghost', disabled: !isSignedIn() || p.demo, onclick: () => openImporter(p, { onDone: route }) }, icon('plus'), 'Adicionar mais fotos')));
+  // se o app foi recarregado enquanto você estava no Google Fotos, continua a seleção
+  resumePendingImport(p, route);
   return () => bar._cleanup();
 }
 

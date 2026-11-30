@@ -31,27 +31,38 @@ export async function listPicked(sessionId, onPage) {
   return out;
 }
 
-// Abre o seletor do Google Fotos e espera o usuário terminar.
-// `win` deve ser uma janela aberta de forma síncrona no clique (evita bloqueio de pop-up).
-export async function pick({ win, onStatus, signal }) {
-  const session = await createSession();
-  const uri = session.pickerUri + '/autoclose';
-  if (win && !win.closed) win.location.href = uri;
-  onStatus?.({ phase: 'waiting', uri });
-  const interval = parseDur(session.pollingConfig?.pollInterval, 3000);
-  const deadline = Date.now() + parseDur(session.pollingConfig?.timeoutIn, 30 * 60 * 1000);
-  while (Date.now() < deadline) {
-    if (signal?.aborted) { deleteSession(session.id); throw new DOMException('cancelado', 'AbortError'); }
-    await new Promise((r) => setTimeout(r, Math.max(1500, interval)));
-    const s = await getSession(session.id);
-    if (s.mediaItemsSet) {
-      onStatus?.({ phase: 'listing', count: 0 });
-      const items = await listPicked(session.id, (n) => onStatus?.({ phase: 'listing', count: n }));
-      return { sessionId: session.id, items };
-    }
-  }
-  deleteSession(session.id);
-  throw new Error('O tempo para escolher as fotos acabou. Tente de novo.');
+// ---------- Sessão do seletor ----------
+// No celular, o link "puro" pode abrir o app do Google Fotos (Android); no computador, "/autoclose"
+// fecha a aba sozinho quando a pessoa toca em "Concluído".
+export const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
+export const pickerLink = (pickerUri, mobile = isMobile()) => (mobile ? pickerUri : pickerUri.replace(/\/$/, '') + '/autoclose');
+
+// Sessão pendente guardada neste aparelho: se o navegador fechar/recarregar o app enquanto a
+// pessoa está no Google Fotos, ao voltar o app continua de onde parou.
+const pendKey = (pid) => `seleta:picking:${pid}`;
+export function savePending(pid, data) { try { localStorage.setItem(pendKey(pid), JSON.stringify(data)); } catch {} }
+export function readPending(pid) {
+  try {
+    const d = JSON.parse(localStorage.getItem(pendKey(pid)) || 'null');
+    if (d && d.expires > Date.now() + 30_000) return d;
+    if (d) localStorage.removeItem(pendKey(pid));
+  } catch {}
+  return null;
+}
+export function clearPending(pid) { try { localStorage.removeItem(pendKey(pid)); } catch {} }
+
+export async function newPickerSession() {
+  const s = await createSession();
+  return {
+    id: s.id,
+    pickerUri: s.pickerUri,
+    interval: Math.max(2000, parseDur(s.pollingConfig?.pollInterval, 3000)),
+    // expira no que vier antes: expireTime da sessão ou timeoutIn do polling
+    expires: Math.min(
+      s.expireTime ? Date.parse(s.expireTime) : Infinity,
+      Date.now() + parseDur(s.pollingConfig?.timeoutIn, 30 * 60 * 1000),
+    ),
+  };
 }
 
 // Converte um PickedMediaItem no registro guardado no projeto (sem URLs, que expiram).
